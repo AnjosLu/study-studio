@@ -33,6 +33,16 @@ for(const file of ["study.js","resources.js"])vm.runInContext(fs.readFileSync(pa
 const run=code=>vm.runInContext(code,context);
 (async()=>{
   run("initApplication()");
+  assert.equal(JSON.parse(storage.get("studyStudio.dailyDataList")).length,21);
+  assert.equal(JSON.parse(storage.get("studyStudio.savedWords")).length,5);
+  assert.equal(JSON.parse(storage.get("studyStudio.savedTopics")).length,3);
+  assert.equal(element("loadSample").disabled,true);
+  run("initApplication()");
+  assert.equal(JSON.parse(storage.get("studyStudio.dailyDataList")).length,21);
+  run("removeSampleSessions(); while(savedWords.length) removeWord(0); while(savedTopics.length) removeTopic(0); initApplication()");
+  assert.equal(JSON.parse(storage.get("studyStudio.dailyDataList")).length,0);
+  assert.equal(JSON.parse(storage.get("studyStudio.savedWords")).length,0);
+  assert.equal(JSON.parse(storage.get("studyStudio.savedTopics")).length,0);
   run(`const backdropDialog={id:"settingsDialog",open:true,getBoundingClientRect(){return {left:20,right:200,top:20,bottom:200}},close(){this.open=false}};
     closeOnBackdrop({currentTarget:backdropDialog,target:backdropDialog,clientX:50,clientY:50})`);
   assert.equal(run("backdropDialog.open"),true);
