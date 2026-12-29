@@ -10,7 +10,7 @@ Study Studio is a small web application designed to help students organise their
 - **Topic Explorer:** search Wikipedia and save interesting articles.
 - **Settings:** manage subjects, change your daily goal and choose a weather location.
 
-Study Studio also includes optional sample sessions to explore the tracker without entering your own data.
+On the first visit, Study Studio includes two weeks of fictional study sessions, five sample words and three sample topics. The examples can be removed without affecting your own entries.
 
 ## Running the project
 
