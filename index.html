@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/study.js" defer></script>
+  <script src="js/resources.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#overview" onclick="showPage('overview')">Study Studio</a>
+    <button class="icon-button" type="button" aria-label="Settings" onclick="openSettings()">⚙</button>
+  </header>
+  <div class="app">
+    <nav class="navigation" aria-label="Main navigation">
+      <a href="#overview" data-page="overview" onclick="showPage('overview')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
+      <a href="#study-log" data-page="study-log" onclick="showPage('study-log')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Study Log</a>
+      <a href="#vocabulary" data-page="vocabulary" onclick="showPage('vocabulary')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>Vocabulary</a>
+      <a href="#explore" data-page="explore" onclick="resetTopicSearch();showPage('explore')"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8z"/></svg>Explore</a>
+    </nav>
+    <main>
+      <section id="page-overview" class="page">
+        <div class="overview-heading">
+          <div class="overview-greeting">
+            <p id="todayDate" class="secondary"></p>
+            <h1 id="greeting">Hello.</h1>
+          </div>
+          <section id="weatherInline" class="weather-accent" aria-label="Current weather">
+            <div class="weather-symbol">
+              <svg id="weatherIcon" class="weather-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 17a4 4 0 1 1 1-7.9 6 6 0 0 1 11.5 1.8A3.1 3.1 0 0 1 18 17z"/></svg>
+            </div>
+            <div class="weather-details">
+              <strong id="weatherTemp">—°C</strong>
+              <p id="weatherCity">Marseille, France</p>
+              <div class="weather-summary"><span id="weatherStatus" role="status">Loading weather…</span><span id="weatherRange"></span></div>
+              <p id="weatherNotice" class="small" role="status" hidden></p>
+              <div class="weather-credit"><a class="source" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a class="source" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><a id="locationSource" class="source" href="https://www.bigdatacloud.com/" target="_blank" rel="noopener" hidden> · City name by BigDataCloud</a></div>
+            </div>
+            <button class="icon-button weather-refresh" type="button" aria-label="Refresh weather" onclick="loadWeather()">↻</button>
+          </section>
+        </div>
+        <div class="dashboard">
+          <div class="metrics">
+            <section class="panel metric"><p class="secondary">Studied today</p><strong id="dailyTotal">0h 0m</strong><div class="progress" role="progressbar" aria-label="Daily study goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgress"><div id="goalBar"></div></div><p class="secondary small" id="goalCaption"></p></section>
+            <section class="panel metric"><p class="secondary">Weekly total</p><strong id="weeklyTotal">0h 0m</strong><p id="weekSessions" class="secondary small">0 study sessions</p></section>
+          </div>
+          <section class="panel chart-panel"><div class="section-header"><h2>This week</h2><span class="secondary small">Study time (hours)</span></div><div id="weekChart" class="chart"></div></section>
+          <button class="primary log-button" type="button" onclick="openLog('manual')">+ Log a study session</button>
+          <section class="panel word-panel"><p class="secondary">Word of the day</p><h2 class="word-title" id="dailyWord">Serendipity</h2><p id="dailyDefinition">Finding something valuable unexpectedly.</p><a href="#vocabulary" onclick="showPage('vocabulary')">Explore vocabulary ↗</a></section>
+          <section class="panel explore-panel"><h2>Explore a topic</h2><form onsubmit="searchFromOverview(event)" class="search-form"><label class="sr-only" for="quickTopic">Search a topic</label><input id="quickTopic" type="search" placeholder="Search for something…" required><button type="submit" aria-label="Search topic">⌕</button></form></section>
+          <section class="panel recent-panel"><h2>Recent sessions</h2><div id="recentSessions"></div></section>
+        </div>
+      </section>
+      <section id="page-study-log" class="page" hidden>
+        <div class="section-header"><div><p class="secondary">Your study history</p><h1>Study Log</h1></div><button class="primary" type="button" onclick="openLog('manual')">+ Log session</button></div>
+        <section class="panel"><div class="section-header"><h2>Sessions</h2><label>Subject <select id="filterSubject" onchange="displayStudyDataList()"><option value="">All subjects</option></select></label></div><p id="filteredTotal" class="secondary"></p>
+          <div class="study-summary">
+            <div><p class="secondary small">This month</p><strong id="monthlyTotal">0h 0m</strong></div>
+            <div><p class="secondary small">Daily average</p><strong id="averageDaily">0h 0m</strong></div>
+            <div><p class="secondary small">Longest session</p><strong id="longestSession">—</strong></div>
+            <div><p class="secondary small">Shortest session</p><strong id="shortestSession">—</strong></div>
+          </div>
+          <p class="secondary small">Daily average includes rest days since your first recorded session.</p>
+          <p id="sampleNotice" class="secondary small" hidden>Includes sample study sessions.</p><div id="sessionTable" class="table-wrap"></div></section>
+      </section>
+      <section id="page-vocabulary" class="page" hidden>
+        <h1>Vocabulary</h1>
+        <form class="search-form" onsubmit="searchDictionary(event)"><label class="sr-only" for="dictionaryWord">English word</label><input id="dictionaryWord" placeholder="Search for an English word" required><button class="primary" type="submit">Search</button></form>
+        <div id="dictionaryStatus" class="status" role="status"></div>
+        <section class="panel" id="dictionaryResult" hidden></section>
+        <section class="panel"><h2>Saved words</h2><div id="savedWords"></div></section>
+        <p class="source">Definitions provided by <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">Free Dictionary API</a>.</p>
+      </section>
+      <section id="page-explore" class="page" hidden>
+        <h1>Topic Explorer</h1>
+        <form class="search-form" onsubmit="searchTopics(event)"><label class="sr-only" for="topicQuery">Topic</label><input type="search" id="topicQuery" oninput="if(!this.value.trim()) resetTopicSearch(false)" placeholder="What would you like to learn about?" required><button class="primary" type="submit">Search</button></form>
+        <p id="topicStatus" class="status" role="status"></p><div id="topicResults" class="table-wrap topic-results"></div>
+        <section class="panel"><h2>Saved topics</h2><div id="savedTopics"></div></section>
+        <p class="source">Articles and summaries from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>.</p>
+      </section>
+    </main>
+  </div>
+  <aside id="activeTimer" class="active-timer" aria-label="Active study session" hidden>
+    <div><p id="timerMiniSubject" class="secondary"></p><strong id="timerMiniDisplay">00:00:00</strong></div>
+    <button type="button" id="miniToggle" onclick="toggleTimer()">Pause</button>
+    <button class="primary" type="button" onclick="finishTimer()">Finish</button>
+  </aside>
+  <dialog id="logDialog" aria-labelledby="logTitle" onclick="closeOnBackdrop(event)">
+    <div class="section-header"><h2 id="logTitle">Log a study session</h2><button class="icon-button" type="button" aria-label="Close dialog" onclick="closeLog()">×</button></div>
+    <div class="tabs"><button id="manualTab" type="button" onclick="setLogMode('manual')">Manual entry</button><button id="timerTab" type="button" onclick="setLogMode('timer')">Live timer</button></div>
+    <form id="dataCollectionForm" onsubmit="saveData(event)">
+      <label for="subject">Subject</label><select id="subject" required></select>
+      <div id="manualFields"><label for="measurementDate">Date</label><input id="measurementDate" type="date">
+        <div class="duration-fields"><div><label for="hours">Hours</label><input id="hours" type="number" min="0" max="24" step="1" value="0"></div><div><label for="minutes">Minutes</label><input id="minutes" type="number" min="0" max="59" step="1" value="30"></div></div>
+      </div>
+      <div id="timerFields" hidden><div class="timer-display"><p id="timerStatus" class="secondary">Ready to focus</p><strong id="timerDisplay">00:00:00</strong><div class="timer-actions"><button type="button" class="primary" id="timerToggle" onclick="toggleTimer()">Start timer</button><button type="button" id="timerFinish" onclick="finishTimer()" disabled>Finish</button><button type="button" id="timerDiscard" onclick="discardTimer()" hidden>Discard</button></div></div></div>
+      <label for="notes">Notes (optional)</label><textarea id="notes" rows="2" placeholder="What did you work on?"></textarea>
+      <p class="status error" id="formError" role="alert"></p>
+      <button class="primary full-width" type="submit" id="saveButton">Save study session</button>
+    </form>
+  </dialog>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle" onclick="closeOnBackdrop(event)"><div class="section-header"><h2 id="settingsTitle">Settings</h2><button type="button" class="icon-button" aria-label="Close settings" onclick="document.getElementById('settingsDialog').close()">×</button></div><form onsubmit="saveSettings(event)"><label for="goalMinutes">Daily goal (minutes)</label><input type="number" min="1" max="1440" id="goalMinutes" required><fieldset class="location-settings">
+        <legend>Weather location</legend>
+        <label class="location-choice"><input type="radio" name="locationMode" id="autoLocation" value="auto" onchange="updateLocationSettings()"> <span><strong>Use my location</strong><small>Automatically detect your city.</small></span></label>
+        <label class="location-choice"><input type="radio" name="locationMode" id="manualLocation" value="manual" onchange="updateLocationSettings()" checked> <span><strong>Choose a city manually</strong></span></label>
+        <p id="locationPrivacy" class="secondary small" hidden>With your permission, approximate coordinates are sent to Open-Meteo and BigDataCloud for local weather and the city name. Coordinates are not saved in Study Studio.</p>
+        <label for="cityInput" id="cityLabel">Weather city</label><input id="cityInput" required maxlength="80">
+      </fieldset><button type="submit" class="primary full-width">Save settings</button></form>
+    <section class="subject-settings" aria-labelledby="subjectsTitle">
+      <h3 id="subjectsTitle">Subjects</h3>
+      <p class="secondary small">Manage the subjects available when logging a session. Previous sessions will stay in your study history.</p>
+      <form id="subjectForm" onsubmit="addSubject(event)">
+        <label for="newSubject">New subject</label>
+        <div class="subject-add"><input id="newSubject" type="text" placeholder="e.g. Information Architecture" maxlength="60" required><button type="submit" class="primary">Add</button></div>
+      </form>
+      <div id="subjectList" class="subject-list"></div>
+      <p id="subjectStatus" class="status small" role="status"></p>
+    </section>
+    <section class="subject-settings" aria-labelledby="sampleTitle">
+      <h3 id="sampleTitle">Sample data</h3>
+      <p class="secondary small">Try the tracker with two weeks of fictional study sessions. Your own sessions will stay intact.</p>
+      <div class="sample-actions">
+        <button type="button" id="loadSample" onclick="loadSampleSessions()">Load sample sessions</button>
+        <button type="button" id="removeSample" onclick="removeSampleSessions()">Remove sample sessions</button>
+      </div>
+      <p id="sampleStatus" class="status small" role="status"></p>
+    </section>
+  </dialog>
+</body>
+</html>
