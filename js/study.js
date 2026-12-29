@@ -52,6 +52,7 @@ function formatClock(seconds){
 }
 
 function initApplication(){
+  const firstVisit = localStorage.getItem("studyStudio.dailyDataList") === null;
   dailyDataList = readStorage("studyStudio.dailyDataList", []);
   if(!Array.isArray(dailyDataList)) dailyDataList = [];
   preferences = readStorage("studyStudio.preferences", preferences);
@@ -72,6 +73,8 @@ function initApplication(){
   displayDailyDataList();
   displayStudyDataList();
   displaySavedResources();
+  // Only initialise sample sessions when no study history has been stored.
+  if(firstVisit) loadSampleSessions();
   updateTimer();
   setInterval(updateTimer,1000);
   loadWeather();

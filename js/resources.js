@@ -7,9 +7,26 @@ let weatherRequest=0;
 let dictionaryRequest=0;
 let topicRequest=0;
 
+// Starter entries are fictional bookmarks, with original short summaries.
+const sampleWords=[
+  {word:"meticulous",partOfSpeech:"adjective",definition:"Very careful about small details.",isSample:true},
+  {word:"nuance",partOfSpeech:"noun",definition:"A subtle difference in meaning, expression or feeling.",isSample:true},
+  {word:"coherent",partOfSpeech:"adjective",definition:"Clear, logical and well organised.",isSample:true},
+  {word:"articulate",partOfSpeech:"adjective",definition:"Able to express ideas clearly and effectively.",isSample:true},
+  {word:"synthesis",partOfSpeech:"noun",definition:"The combination of ideas or information into a unified whole.",isSample:true}
+];
+const sampleTopics=[
+  {title:"Information architecture",extract:"Organising information so people can find, understand and navigate it easily.",isSample:true},
+  {title:"Responsive web design",extract:"Designing websites that adapt their layout to different screens and devices.",isSample:true},
+  {title:"Web accessibility",extract:"Designing websites and online content so people with different abilities can use them.",isSample:true}
+];
+
 function displaySavedResources(){
-  savedWords=readStorage("studyStudio.savedWords",[]);
-  savedTopics=readStorage("studyStudio.savedTopics",[]);
+  // Store the initial examples once. An empty saved list stays empty.
+  savedWords=readStorage("studyStudio.savedWords",sampleWords.slice());
+  savedTopics=readStorage("studyStudio.savedTopics",sampleTopics.slice());
+  writeStorage("studyStudio.savedWords",savedWords);
+  writeStorage("studyStudio.savedTopics",savedTopics);
   displaySavedWords();
   displaySavedTopics();
 }
@@ -194,7 +211,7 @@ function displaySavedWords(){
   const target=document.getElementById("savedWords");target.textContent="";
   let codeHTML="";
   savedWords.forEach(function(item,index){
-    codeHTML+=`<div class="resource-row"><h3>${escapeHTML(item.word)}</h3><p class="secondary">${escapeHTML(item.partOfSpeech)} · ${escapeHTML(item.phonetic)}</p><p>${escapeHTML(item.definition)}</p><button type="button" onclick="removeWord(${index})">Remove</button></div>`;
+    codeHTML+=`<div class="resource-row"><h3>${escapeHTML(item.word)}</h3><p class="secondary">${escapeHTML(item.partOfSpeech)}${item.phonetic?" · "+escapeHTML(item.phonetic):""}${item.isSample?" · Sample":""}</p><p>${escapeHTML(item.definition)}</p><button type="button" onclick="removeWord(${index})">Remove</button></div>`;
   });
   target.insertAdjacentHTML("beforeend",codeHTML||'<p class="secondary">Your saved vocabulary will appear here.</p>');
 }
@@ -249,7 +266,7 @@ async function searchTopics(event){
 }
 function saveTopic(index){
   const item=foundTopics[index];if(!item)return;
-  if(!savedTopics.some(function(saved){return saved.pageid===item.pageid;})){
+  if(!savedTopics.some(function(saved){return saved.pageid===item.pageid || saved.title===item.title;})){
     savedTopics.push({pageid:item.pageid,title:item.title,extract:item.extract||""});
     writeStorage("studyStudio.savedTopics",savedTopics);displaySavedTopics();
   }
@@ -259,7 +276,8 @@ function displaySavedTopics(){
   const target=document.getElementById("savedTopics");target.textContent="";
   let codeHTML="";
   savedTopics.forEach(function(item,index){
-    codeHTML+=`<div class="resource-row"><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.extract)}</p><a href="https://en.wikipedia.org/?curid=${Number(item.pageid)}" target="_blank" rel="noopener">Read article ↗</a><br><button type="button" onclick="removeTopic(${index})">Remove</button></div>`;
+    const url=item.pageid?"https://en.wikipedia.org/?curid="+Number(item.pageid):"https://en.wikipedia.org/wiki/"+encodeURIComponent(item.title.replace(/ /g,"_"));
+    codeHTML+=`<div class="resource-row"><h3>${escapeHTML(item.title)}</h3>${item.isSample?'<p class="secondary small">Sample topic</p>':""}<p>${escapeHTML(item.extract)}</p><a href="${escapeHTML(url)}" target="_blank" rel="noopener">Read article ↗</a><br><button type="button" onclick="removeTopic(${index})">Remove</button></div>`;
   });
   target.insertAdjacentHTML("beforeend",codeHTML||'<p class="secondary">Your saved topics will appear here.</p>');
 }
